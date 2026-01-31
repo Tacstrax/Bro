@@ -1,0 +1,305 @@
+-- BoT GUI - banORterminate Edition (WHITE GRID + RED WELCOME)
+local player = game.Players.LocalPlayer
+local mouse = player:GetMouse()
+local camera = workspace.CurrentCamera
+local RunService = game:GetService("RunService")
+local UserInputService = game:GetService("UserInputService")
+local TweenService = game:GetService("TweenService")
+
+-- ### INSTANCES ###
+local MainGui = Instance.new("ScreenGui")
+MainGui.Name = "BoT_Gui_WhiteGrid_RedWelcome"
+MainGui.Parent = player:WaitForChild("PlayerGui")
+MainGui.ResetOnSpawn = false
+
+-- ### RED WELCOME EFFECT ###
+local function ShowWelcome()
+    local WelcomeLabel = Instance.new("TextLabel", MainGui)
+    WelcomeLabel.Size = UDim2.new(1, 0, 0.1, 0)
+    WelcomeLabel.Position = UDim2.new(0, 0, 0.45, 0)
+    WelcomeLabel.BackgroundTransparency = 1
+    WelcomeLabel.Text = "WELCOME, " .. player.Name:upper()
+    
+    -- TADY JE TA ČERVENÁ PRO WELCOME:
+    WelcomeLabel.TextColor3 = Color3.fromRGB(255, 0, 0) 
+    
+    WelcomeLabel.TextStrokeTransparency = 0.5
+    WelcomeLabel.TextStrokeColor3 = Color3.fromRGB(0, 0, 0)
+    WelcomeLabel.Font = Enum.Font.SourceSansBold
+    WelcomeLabel.TextScaled = true
+    WelcomeLabel.TextTransparency = 1
+    WelcomeLabel.ZIndex = 100
+
+    -- Animace
+    TweenService:Create(WelcomeLabel, TweenInfo.new(1), {TextTransparency = 0}):Play()
+    task.wait(2)
+    local fade = TweenService:Create(WelcomeLabel, TweenInfo.new(1), {TextTransparency = 1})
+    fade:Play()
+    fade.Completed:Connect(function() WelcomeLabel:Destroy() end)
+end
+task.spawn(ShowWelcome)
+
+-- Main Frame (Bílé ohraničení)
+local MainFrame = Instance.new("Frame", MainGui)
+MainFrame.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+MainFrame.BorderSizePixel = 2
+MainFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+MainFrame.Position = UDim2.new(0.2, 0, 0.2, 0)
+MainFrame.Size = UDim2.new(0.6, 0, 0.6, 0)
+MainFrame.Active = true
+MainFrame.Draggable = true 
+
+-- Sloupce
+local LeftSection = Instance.new("Frame", MainFrame)
+LeftSection.Size = UDim2.new(0.5, 0, 0.9, 0)
+LeftSection.BackgroundTransparency = 1
+LeftSection.BorderSizePixel = 2
+LeftSection.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+local RightSection = Instance.new("Frame", MainFrame)
+RightSection.Position = UDim2.new(0.5, 0, 0, 0)
+RightSection.Size = UDim2.new(0.5, 0, 0.9, 0)
+RightSection.BackgroundTransparency = 1
+RightSection.BorderSizePixel = 2
+RightSection.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+-- Nadpisy
+local LeftTitle = Instance.new("TextLabel", LeftSection)
+LeftTitle.Size = UDim2.new(1, 0, 0.1, 0)
+LeftTitle.BackgroundColor3 = Color3.fromRGB(0,0,0)
+LeftTitle.BorderSizePixel = 1
+LeftTitle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+LeftTitle.Text = "EXPLOIT SCRIPTS"
+LeftTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+LeftTitle.TextScaled = true
+LeftTitle.Font = Enum.Font.SourceSansBold
+
+local RightTitle = Instance.new("TextLabel", RightSection)
+RightTitle.Size = UDim2.new(1, 0, 0.1, 0)
+RightTitle.BackgroundColor3 = Color3.fromRGB(0,0,0)
+RightTitle.BorderSizePixel = 1
+RightTitle.BorderColor3 = Color3.fromRGB(255, 255, 255)
+RightTitle.Text = "PLAYER SEARCHER"
+RightTitle.TextColor3 = Color3.fromRGB(255, 255, 255)
+RightTitle.TextScaled = true
+RightTitle.Font = Enum.Font.SourceSansBold
+
+-- Container (Levý)
+local LeftContainer = Instance.new("ScrollingFrame", LeftSection)
+LeftContainer.Position = UDim2.new(0, 0, 0.1, 0)
+LeftContainer.Size = UDim2.new(1, 0, 0.9, 0)
+LeftContainer.BackgroundTransparency = 1
+LeftContainer.BorderSizePixel = 0
+LeftContainer.CanvasSize = UDim2.new(0,0,2,0)
+LeftContainer.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+
+local UIGrid = Instance.new("UIGridLayout", LeftContainer)
+UIGrid.CellSize = UDim2.new(0.45, 0, 0.15, 0)
+UIGrid.CellPadding = UDim2.new(0.03, 0, 0.02, 0)
+
+-- Player Searcher (Pravý)
+local SearchBar = Instance.new("TextBox", RightSection)
+SearchBar.Position = UDim2.new(0.05, 0, 0.12, 0)
+SearchBar.Size = UDim2.new(0.9, 0, 0.08, 0)
+SearchBar.BackgroundColor3 = Color3.fromRGB(30, 30, 30)
+SearchBar.BorderColor3 = Color3.fromRGB(255, 255, 255)
+SearchBar.PlaceholderText = "Search player..."
+SearchBar.Text = ""
+SearchBar.TextColor3 = Color3.fromRGB(255, 255, 255)
+SearchBar.Font = Enum.Font.SourceSans
+SearchBar.TextScaled = true
+
+local PlayerList = Instance.new("ScrollingFrame", RightSection)
+PlayerList.Position = UDim2.new(0.05, 0, 0.22, 0)
+PlayerList.Size = UDim2.new(0.9, 0, 0.75, 0)
+PlayerList.BackgroundTransparency = 1
+PlayerList.BorderSizePixel = 1
+PlayerList.BorderColor3 = Color3.fromRGB(255, 255, 255)
+PlayerList.CanvasSize = UDim2.new(0,0,5,0)
+PlayerList.ScrollBarImageColor3 = Color3.fromRGB(255, 255, 255)
+
+local ListLayout = Instance.new("UIListLayout", PlayerList)
+ListLayout.Padding = UDim.new(0, 5)
+
+-- Close Button
+local CloseBtn = Instance.new("TextButton", MainFrame)
+CloseBtn.Position = UDim2.new(0, 0, 0.9, 0)
+CloseBtn.Size = UDim2.new(1, 0, 0.1, 0)
+CloseBtn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+CloseBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.Text = "CLOSE"
+CloseBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+CloseBtn.TextScaled = true
+CloseBtn.MouseButton1Click:Connect(function() MainGui:Destroy() end)
+
+-- ### LOGIC VARIABLES ###
+local flying, speedActive, jumpActive = false, false, false
+local tpConn, noclipConn = nil, nil
+local esps = {}
+local bv = Instance.new("BodyVelocity")
+bv.MaxForce = Vector3.new(1e6, 1e6, 1e6)
+local bg = Instance.new("BodyGyro")
+bg.MaxTorque = Vector3.new(1e6, 1e6, 1e6)
+
+-- ### FUNCTIONS ###
+
+local function CreateScriptButton(name, callback)
+    local btn = Instance.new("TextButton", LeftContainer)
+    btn.BackgroundColor3 = Color3.fromRGB(0, 0, 0)
+    btn.BorderSizePixel = 1
+    btn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Text = name
+    btn.TextColor3 = Color3.fromRGB(255, 255, 255)
+    btn.Font = Enum.Font.SourceSansBold
+    btn.TextScaled = true
+    
+    local enabled = false
+    btn.MouseButton1Click:Connect(function()
+        enabled = not enabled
+        btn.TextColor3 = enabled and Color3.fromRGB(0, 255, 255) or Color3.fromRGB(255, 255, 255)
+        callback(enabled)
+    end)
+end
+
+local function UpdatePlayerList()
+    for _, child in pairs(PlayerList:GetChildren()) do
+        if child:IsA("Frame") then child:Destroy() end
+    end
+
+    for _, p in pairs(game.Players:GetPlayers()) do
+        if p.Name:lower():match(SearchBar.Text:lower()) then
+            local pFrame = Instance.new("Frame", PlayerList)
+            pFrame.Size = UDim2.new(1, 0, 0.05, 0)
+            pFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 20)
+            pFrame.BorderColor3 = Color3.fromRGB(255, 255, 255)
+
+            local nameLbl = Instance.new("TextLabel", pFrame)
+            nameLbl.Size = UDim2.new(0.5, 0, 1, 0)
+            nameLbl.Text = p.DisplayName
+            nameLbl.TextColor3 = Color3.fromRGB(255, 255, 255)
+            nameLbl.BackgroundTransparency = 1
+            nameLbl.TextScaled = true
+
+            local tpBtn = Instance.new("TextButton", pFrame)
+            tpBtn.Position = UDim2.new(0.5, 0, 0, 0)
+            tpBtn.Size = UDim2.new(0.25, 0, 1, 0)
+            tpBtn.Text = "TP"
+            tpBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+            tpBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            tpBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+            tpBtn.MouseButton1Click:Connect(function()
+                if p.Character then
+                    player.Character.HumanoidRootPart.CFrame = p.Character.HumanoidRootPart.CFrame * CFrame.new(0, 0, 3)
+                end
+            end)
+
+            local viewBtn = Instance.new("TextButton", pFrame)
+            viewBtn.Position = UDim2.new(0.75, 0, 0, 0)
+            viewBtn.Size = UDim2.new(0.25, 0, 1, 0)
+            viewBtn.Text = "VIEW"
+            viewBtn.BackgroundColor3 = Color3.fromRGB(40, 40, 40)
+            viewBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+            viewBtn.BorderColor3 = Color3.fromRGB(255, 255, 255)
+            
+            local viewing = false
+            viewBtn.MouseButton1Click:Connect(function()
+                viewing = not viewing
+                if viewing then
+                    camera.CameraSubject = p.Character:FindFirstChild("Humanoid")
+                    viewBtn.Text = "BACK"
+                else
+                    camera.CameraSubject = player.Character:FindFirstChild("Humanoid")
+                    viewBtn.Text = "VIEW"
+                end
+            end)
+        end
+    end
+end
+
+SearchBar:GetPropertyChangedSignal("Text"):Connect(UpdatePlayerList)
+game.Players.PlayerAdded:Connect(UpdatePlayerList)
+game.Players.PlayerRemoving:Connect(UpdatePlayerList)
+UpdatePlayerList()
+
+-- ### BUTTONS ###
+
+CreateScriptButton("Fly", function(val)
+    flying = val
+    if flying and player.Character then
+        player.Character.Humanoid.PlatformStand = true
+        bv.Parent = player.Character.HumanoidRootPart; bg.Parent = player.Character.HumanoidRootPart
+    else
+        if player.Character then player.Character.Humanoid.PlatformStand = false end
+        bv.Parent = nil; bg.Parent = nil
+    end
+end)
+
+CreateScriptButton("ESP", function(val)
+    if val then
+        for _, p in pairs(game.Players:GetPlayers()) do
+            if p ~= player and p.Character and p.Character:FindFirstChild("Head") then
+                local h = Instance.new("Highlight", p.Character)
+                h.FillColor = Color3.fromRGB(255, 255, 255)
+                local b = Instance.new("BillboardGui", p.Character.Head)
+                b.Size = UDim2.new(0, 200, 0, 50)
+                b.AlwaysOnTop = true
+                b.ExtentsOffset = Vector3.new(0, 3, 0)
+                local l = Instance.new("TextLabel", b)
+                l.Size = UDim2.new(1, 0, 1, 0)
+                l.BackgroundTransparency = 1
+                l.TextColor3 = Color3.fromRGB(255, 255, 255)
+                l.Text = p.DisplayName .. " [" .. math.floor(p.Character.Humanoid.Health) .. " HP]"
+                l.TextScaled = true
+                table.insert(esps, h); table.insert(esps, b)
+            end
+        end
+    else
+        for _, v in pairs(esps) do v:Destroy() end
+        esps = {}
+    end
+end)
+
+CreateScriptButton("Speed", function(val)
+    speedActive = val
+    task.spawn(function()
+        while speedActive do
+            if player.Character then player.Character.Humanoid.WalkSpeed = 100 end
+            task.wait(0.1)
+        end
+        if player.Character then player.Character.Humanoid.WalkSpeed = 16 end
+    end)
+end)
+
+CreateScriptButton("Noclip", function(val)
+    if val then
+        noclipConn = RunService.Stepped:Connect(function()
+            if player.Character then
+                for _, v in pairs(player.Character:GetDescendants()) do
+                    if v:IsA("BasePart") then v.CanCollide = false end
+                end
+            end
+        end)
+    else
+        if noclipConn then noclipConn:Disconnect() end
+    end
+end)
+
+CreateScriptButton("TP Click", function(val)
+    if val then
+        tpConn = mouse.Button1Down:Connect(function()
+            if player.Character then 
+                local rot = player.Character.HumanoidRootPart.CFrame - player.Character.HumanoidRootPart.CFrame.Position
+                player.Character.HumanoidRootPart.CFrame = CFrame.new(mouse.Hit.p + Vector3.new(0, 3, 0)) * rot
+            end
+        end)
+    else
+        if tpConn then tpConn:Disconnect() end
+    end
+end)
+
+RunService.RenderStepped:Connect(function()
+    if flying and player.Character then
+        bv.Velocity = camera.CFrame.LookVector * 100
+        bg.CFrame = camera.CFrame
+    end
+end)
